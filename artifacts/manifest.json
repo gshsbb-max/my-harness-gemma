@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-23T08:28:18Z",
+  "harness": {
+    "name": "minimal-gemma",
+    "model_api": "openai-compatible/gemma4:e4b",
+    "tree": null,
+    "files": null,
+    "commit": null,
+    "dirty": false
+  },
+  "tasks": {
+    "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "smoke-wind-15",
+      "trial": "wind-diaphragm-shear__yTivPhm",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": null,
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing": {
+      "run": "canary-2",
+      "trial": "data-hall-mep-routing__hAUC8m7",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "bda35ea63fefe2c6f79b54dcfc97c61c8149263b"
+      },
+      "final_message": "852b4be3ba9071e3cd43cceebc2ac3061656b2cf",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-test-validation-memo": {
+      "run": "canary-2",
+      "trial": "fire-test-validation-memo__bubuZuw",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/output/Bianca_Summary_Note.txt": "3a0ded49dc705dd3b4b308438a359c63ef9d86f6",
+        "app/files/output/Validation_Memo_E119_Ocotillo.docx": "9c973352c1069674d40934044e59bf99658444fe"
+      },
+      "final_message": "13eb2f87a460feed1e189f762259656feef15371",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}

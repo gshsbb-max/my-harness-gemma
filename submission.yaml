@@ -1,0 +1,7 @@
+name: minimal-gemma
+model_api: openai-compatible/gemma4:e4b
+model_base_url: https://llm.example.org/v1
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
