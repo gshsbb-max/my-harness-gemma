@@ -891,31 +891,41 @@ def _as_text(val) -> str:
 
 # === GENERIC_DELIVERABLE_CONTRACT ===
 async def deliverable_gate_flags(session, task: str) -> list[str]:
-  m = re.search(r"(/filesystem/[A-Za-z0-9_.-]+)", task)
-  task_dir = m.group(1) if m else "/filesystem"
+  roots = sorted(set(
+      re.findall(r"(/(?:filesystem|app/files)/[A-Za-z0-9_./-]+)", task)
+  ))
+  if not roots:
+    m = re.search(r"(/filesystem/[A-Za-z0-9_.-]+)", task)
+    roots = [m.group(1) if m else "/filesystem"]
   script = (
       "import os, zipfile\n"
-      f"root = {task_dir!r}\n"
-      "out_dir = os.path.join(root, 'output')\n"
+      f"roots = {roots[:8]!r}\n"
+      "candidate_dirs = []\n"
+      "for r in roots:\n"
+      "    for d in (os.path.join(r, 'output'), r):\n"
+      "        if os.path.isdir(d) and d not in candidate_dirs:\n"
+      "            candidate_dirs.append(d)\n"
       "flags = []\n"
-      "if not os.path.isdir(out_dir):\n"
-      "    flags.append('MISSING_OUTPUT_DIR:' + out_dir)\n"
-      "else:\n"
-      "    files = [f for f in os.listdir(out_dir) if os.path.isfile(os.path.join(out_dir, f))]\n"
-      "    if not files:\n"
-      "        flags.append('EMPTY_OUTPUT_DIR:' + out_dir)\n"
-      "    for f in files:\n"
-      "        fp = os.path.join(out_dir, f)\n"
-      "        if os.path.getsize(fp) == 0:\n"
-      "            flags.append('ZERO_BYTE_FILE:' + f)\n"
-      "        if f.endswith('.zip'):\n"
-      "            try:\n"
-      "                with zipfile.ZipFile(fp, 'r') as zf:\n"
-      "                    bad = zf.testzip()\n"
-      "                    if bad:\n"
-      "                        flags.append('CORRUPT_ZIP:' + bad)\n"
-      "            except Exception as e:\n"
-      "                flags.append('ZIP_READ_ERROR:' + str(e))\n"
+      "found_files = 0\n"
+      "for out_dir in candidate_dirs:\n"
+      "    for cur, _, fnames in os.walk(out_dir):\n"
+      "        for f in fnames:\n"
+      "            fp = os.path.join(cur, f)\n"
+      "            if not os.path.isfile(fp):\n"
+      "                continue\n"
+      "            found_files += 1\n"
+      "            if os.path.getsize(fp) == 0:\n"
+      "                flags.append('ZERO_BYTE_FILE:' + fp)\n"
+      "            if f.endswith('.zip'):\n"
+      "                try:\n"
+      "                    with zipfile.ZipFile(fp, 'r') as zf:\n"
+      "                        bad = zf.testzip()\n"
+      "                        if bad:\n"
+      "                            flags.append('CORRUPT_ZIP:' + bad)\n"
+      "                except Exception as e:\n"
+      "                    flags.append('ZIP_READ_ERROR:' + str(e))\n"
+      "if found_files == 0:\n"
+      "    flags.append('NO_DELIVERABLE_FILES:' + ','.join(roots[:4]))\n"
       "print('GATE_OK' if not flags else 'GATE_FAIL|' + ';'.join(flags))\n"
   )
   probe = f"python3 -c {script!r}"
@@ -975,8 +985,9 @@ async def solve(session):
       final=True,
   )
 
+  fix_margin = max(WRAP_UP_SEC, MIN_STEP_SEC * 2)
   for _ in range(MAX_FIX_ROUNDS):
-    if not time_for(0):
+    if not time_for(fix_margin):
       break
     det_flags = deterministic_feasibility_flags(summary)
     gate_flags = await deliverable_gate_flags(session, task)
@@ -990,11 +1001,11 @@ async def solve(session):
         session,
         conversation(VERIFIER, session, verify_prompt),
         READ_ONLY,
-        0,
+        fix_margin,
     )
     if _as_text(verdict).strip() == "PASS" and not all_flags:
       break
-    if not time_for(0):
+    if not time_for(fix_margin):
       break
     fix_feedback = _as_text(verdict) if _as_text(verdict).strip() != "PASS" else "\n".join(all_flags)
     work_messages.append({
@@ -1005,12 +1016,11 @@ async def solve(session):
         ),
     })
     work_messages = _compact_messages(work_messages, keep_last=6, max_chars=1500)
-    work_messages = _compact_messages(work_messages, keep_last=6, max_chars=1500)
     summary = await agent(
         session,
         work_messages,
         TOOLS,
-        0,
+        fix_margin,
         final=True,
     )
 
