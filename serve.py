@@ -928,14 +928,25 @@ for out_dir in candidate_dirs:
                         flags.append('STUB_DELIVERABLE:' + fp)
                 except Exception as e:
                     flags.append('TEXT_READ_ERROR:' + fp + ':' + str(e))
-            if low.endswith('.zip'):
+            if low.endswith(('.zip', '.xlsx', '.docx')):
                 try:
                     with zipfile.ZipFile(fp, 'r') as zf:
                         bad = zf.testzip()
                         if bad:
                             flags.append('CORRUPT_ZIP:' + bad)
+                        elif low.endswith('.xlsx') and 'xl/workbook.xml' not in zf.namelist():
+                            flags.append('INVALID_XLSX:' + fp)
+                        elif low.endswith('.docx') and 'word/document.xml' not in zf.namelist():
+                            flags.append('INVALID_DOCX:' + fp)
                 except Exception as e:
                     flags.append('ZIP_READ_ERROR:' + str(e))
+            if low.endswith('.ifc'):
+                try:
+                    head = open(fp, 'rb').read(64)
+                    if b'ISO-10303-21' not in head:
+                        flags.append('INVALID_IFC_HEADER:' + fp)
+                except Exception as e:
+                    flags.append('IFC_READ_ERROR:' + str(e))
 if found_files == 0:
     flags.append('NO_DELIVERABLE_FILES:' + ','.join(roots[:4]))
 print('GATE_OK' if not flags else 'GATE_FAIL|' + ';'.join(flags))
@@ -1000,7 +1011,6 @@ async def solve(session):
   )
 
   fix_margin = max(WRAP_UP_SEC, MIN_STEP_SEC * 2)
-  fix_margin = max(WRAP_UP_SEC, MIN_STEP_SEC * 2)
   for round_idx in range(MAX_FIX_ROUNDS):
     left_sec = session.time_left()
     if not time_for(fix_margin):
@@ -1009,8 +1019,10 @@ async def solve(session):
     det_flags = deterministic_feasibility_flags(summary)
     gate_flags = await deliverable_gate_flags(session, task)
     all_flags = det_flags + gate_flags
+    import hashlib as _hl
+    _sig = _hl.sha256((summary + '|' + ';'.join(all_flags)).encode('utf-8', errors='replace')).hexdigest()[:10]
     print(
-        f"[stage2-gate] round={round_idx} left={left_sec} det={len(det_flags)} gate={len(gate_flags)}",
+        f"[stage2-gate] round={round_idx} left={left_sec} det={len(det_flags)} gate={len(gate_flags)} sig={_sig}",
         file=sys.stderr,
     )
     verify_prompt = (
