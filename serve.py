@@ -900,6 +900,7 @@ async def deliverable_gate_flags(session, task: str) -> list[str]:
   script = (
       "import os, zipfile\n"
       f"roots = {roots[:8]!r}\n"
+      "text_exts = ('.md', '.txt', '.csv', '.tsv', '.json', '.yaml', '.yml', '.py', '.sh')\n"
       "candidate_dirs = []\n"
       "for r in roots:\n"
       "    for d in (os.path.join(r, 'output'), r):\n"
@@ -914,9 +915,19 @@ async def deliverable_gate_flags(session, task: str) -> list[str]:
       "            if not os.path.isfile(fp):\n"
       "                continue\n"
       "            found_files += 1\n"
-      "            if os.path.getsize(fp) == 0:\n"
+      "            sz = os.path.getsize(fp)\n"
+      "            if sz == 0:\n"
       "                flags.append('ZERO_BYTE_FILE:' + fp)\n"
-      "            if f.endswith('.zip'):\n"
+      "                continue\n"
+      "            low = f.lower()\n"
+      "            if low.endswith(text_exts) and sz < 32:\n"
+      "                try:\n"
+      "                    raw = open(fp, 'rb').read(256).decode('utf-8', errors='replace').strip()\n"
+      "                    if len(raw) < 16:\n"
+      "                        flags.append('STUB_DELIVERABLE:' + fp)\n"
+      "                except Exception as e:\n"
+      "                    flags.append('TEXT_READ_ERROR:' + fp + ':' + str(e))\n"
+      "            if low.endswith('.zip'):\n"
       "                try:\n"
       "                    with zipfile.ZipFile(fp, 'r') as zf:\n"
       "                        bad = zf.testzip()\n"
@@ -986,12 +997,19 @@ async def solve(session):
   )
 
   fix_margin = max(WRAP_UP_SEC, MIN_STEP_SEC * 2)
-  for _ in range(MAX_FIX_ROUNDS):
+  fix_margin = max(WRAP_UP_SEC, MIN_STEP_SEC * 2)
+  for round_idx in range(MAX_FIX_ROUNDS):
+    left_sec = session.time_left()
     if not time_for(fix_margin):
+      print(f"[stage2-gate] round={round_idx} stop=budget left={left_sec}", file=sys.stderr)
       break
     det_flags = deterministic_feasibility_flags(summary)
     gate_flags = await deliverable_gate_flags(session, task)
     all_flags = det_flags + gate_flags
+    print(
+        f"[stage2-gate] round={round_idx} left={left_sec} det={len(det_flags)} gate={len(gate_flags)}",
+        file=sys.stderr,
+    )
     verify_prompt = (
         f"## Task\n{task}\n\n## Plan\n{plan}\n\n## Worker Summary\n{summary}"
     )
