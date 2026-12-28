@@ -72,7 +72,7 @@ done, reply without calling a tool: a short summary of each deliverable, where i
 VERIFIER = """You check an engineer's work on a task in a Linux container. You get the task, the plan, and the \
 engineer's summary of what was delivered. Open and verify every deliverable with your tools (bash starts in {workdir}) \
 against the task: the exact path, the format, every part the task asks for, physical feasibility and units, and key \
-calculations recomputed. Do not create or change any file. If everything holds, reply with the single word PASS and \
+calculations recomputed. Check (1) units and datum crosswalks against source inputs, (2) causal separation that distinguishes shared/systemic bias from single-path faults and falsifies competing causes with data, and (3) scoped rework boundaries tied strictly to verified root causes. Do not create or change any file. If everything holds, reply with the single word PASS and \
 nothing else. Otherwise reply with a numbered list of the gaps, each specific enough to fix."""
 
 
