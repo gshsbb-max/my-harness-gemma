@@ -27,5 +27,5 @@ Protocol framing, deadline guards, artifact hygiene, and prefix caching transfer
 
 ## 5. Figures & Reproducibility
 1. **Figure 1 (`fig1_architecture.png`):** Planner/Worker/Verifier loop, `taskbridge.py` relay, and Day 1–2 gates.
-2. **Figure 2 (`fig2_efficiency_and_coverage.png`):** Measured cached vs. uncached input tokens (`83.5%` aggregate; `90.0%` on `wind-diaphragm-shear`) and `3/29` dev task coverage.
-3. **Figure 3 (`fig3_task_breakdown.png`):** Measured local `gemma4:e4b` scores across the 3 usable dev tasks (`fire-test-validation-memo` `23/208`, `data-hall-mep-routing` `0.000`, `wind-diaphragm-shear` `0.000`).
+2. **Figure 2 (`fig2_score_vs_cost.png`):** Measured cached vs. uncached input tokens (`83.5%` aggregate; `90.0%` on `wind-diaphragm-shear`) and `3/29` dev task coverage.
+3. **Figure 3 (`fig3_dev_failures.png`):** Measured local `gemma4:e4b` scores across the 3 usable dev tasks (`fire-test-validation-memo` `23/208`, `data-hall-mep-routing` `0.000`, `wind-diaphragm-shear` `0.000`).
