@@ -23,6 +23,7 @@ import json
 import os
 import re
 import tempfile
+import textwrap
 
 import ezdxf
 import ifcopenshell
@@ -897,49 +898,51 @@ async def deliverable_gate_flags(session, task: str) -> list[str]:
   if not roots:
     m = re.search(r"(/filesystem/[A-Za-z0-9_.-]+)", task)
     roots = [m.group(1) if m else "/filesystem"]
-  script = (
-      "import os, zipfile\n"
-      f"roots = {roots[:8]!r}\n"
-      "text_exts = ('.md', '.txt', '.csv', '.tsv', '.json', '.yaml', '.yml', '.py', '.sh')\n"
-      "candidate_dirs = []\n"
-      "for r in roots:\n"
-      "    for d in (os.path.join(r, 'output'), r):\n"
-      "        if os.path.isdir(d) and d not in candidate_dirs:\n"
-      "            candidate_dirs.append(d)\n"
-      "flags = []\n"
-      "found_files = 0\n"
-      "for out_dir in candidate_dirs:\n"
-      "    for cur, _, fnames in os.walk(out_dir):\n"
-      "        for f in fnames:\n"
-      "            fp = os.path.join(cur, f)\n"
-      "            if not os.path.isfile(fp):\n"
-      "                continue\n"
-      "            found_files += 1\n"
-      "            sz = os.path.getsize(fp)\n"
-      "            if sz == 0:\n"
-      "                flags.append('ZERO_BYTE_FILE:' + fp)\n"
-      "                continue\n"
-      "            low = f.lower()\n"
-      "            if low.endswith(text_exts) and sz < 32:\n"
-      "                try:\n"
-      "                    raw = open(fp, 'rb').read(256).decode('utf-8', errors='replace').strip()\n"
-      "                    if len(raw) < 16:\n"
-      "                        flags.append('STUB_DELIVERABLE:' + fp)\n"
-      "                except Exception as e:\n"
-      "                    flags.append('TEXT_READ_ERROR:' + fp + ':' + str(e))\n"
-      "            if low.endswith('.zip'):\n"
-      "                try:\n"
-      "                    with zipfile.ZipFile(fp, 'r') as zf:\n"
-      "                        bad = zf.testzip()\n"
-      "                        if bad:\n"
-      "                            flags.append('CORRUPT_ZIP:' + bad)\n"
-      "                except Exception as e:\n"
-      "                    flags.append('ZIP_READ_ERROR:' + str(e))\n"
-      "if found_files == 0:\n"
-      "    flags.append('NO_DELIVERABLE_FILES:' + ','.join(roots[:4]))\n"
-      "print('GATE_OK' if not flags else 'GATE_FAIL|' + ';'.join(flags))\n"
-  )
-  probe = f"python3 -c {script!r}"
+  payload = textwrap.dedent(f"""
+import os, zipfile
+roots = {roots[:8]!r}
+text_exts = ('.md', '.txt', '.csv', '.tsv', '.json', '.yaml', '.yml', '.py', '.sh')
+candidate_dirs = []
+for r in roots:
+    for d in (os.path.join(r, 'output'), r):
+        if os.path.isdir(d) and d not in candidate_dirs:
+            candidate_dirs.append(d)
+flags = []
+found_files = 0
+for out_dir in candidate_dirs:
+    for cur, _, fnames in os.walk(out_dir):
+        for f in fnames:
+            fp = os.path.join(cur, f)
+            if not os.path.isfile(fp):
+                continue
+            found_files += 1
+            sz = os.path.getsize(fp)
+            if sz == 0:
+                flags.append('ZERO_BYTE_FILE:' + fp)
+                continue
+            low = f.lower()
+            if low.endswith(text_exts) and sz < 32:
+                try:
+                    raw = open(fp, 'rb').read(256).decode('utf-8', errors='replace').strip()
+                    if len(raw) < 16:
+                        flags.append('STUB_DELIVERABLE:' + fp)
+                except Exception as e:
+                    flags.append('TEXT_READ_ERROR:' + fp + ':' + str(e))
+            if low.endswith('.zip'):
+                try:
+                    with zipfile.ZipFile(fp, 'r') as zf:
+                        bad = zf.testzip()
+                        if bad:
+                            flags.append('CORRUPT_ZIP:' + bad)
+                except Exception as e:
+                    flags.append('ZIP_READ_ERROR:' + str(e))
+if found_files == 0:
+    flags.append('NO_DELIVERABLE_FILES:' + ','.join(roots[:4]))
+print('GATE_OK' if not flags else 'GATE_FAIL|' + ';'.join(flags))
+""").strip()
+  import base64 as _b64
+  b64_payload = _b64.b64encode(payload.encode("utf-8")).decode("ascii")
+  probe = f"printf '%s' '{b64_payload}' | base64 -d | python3 -"
   try:
     out = await session.exec(probe)
   except Exception as e:
