@@ -1,0 +1,53 @@
+[BEGIN VALIDATION MEMO CONTENT]
+
+**MEMORANDUM**
+**TO:** Gordon, Bianca
+**FROM:** Expert Engineer
+**DATE:** 10/10/2025
+**SUBJECT:** E119 Companion Simulation Validation Status for Launch Materials
+
+**EXECUTIVE SUMMARY FOR BIANCA:**
+The E119 companion simulation validation is partial. The simulation predicts a max temperature ($180.0^\circ\text{C}$) that clears the governing single-point criterion ($181^\circ\text{C}$), but the comparison against experimental data shows a validation error of $11 \text{ min}$. This error exceeds the $2 \text{ min}$ acceptance criterion, meaning the current simulation does not fully validate the certified rating. Future certification requires addressing this $11 \text{ min}$ gap and the model discrepancies observed.
+
+***
+
+**1. VALIDATION STATUS AND GOVERNING CRITERIA**
+
+**1.1 Governing Criterion & Certified Rating:**
+The governing criterion for this certification is defined as a single-point rise $\le 181^\circ\text{C}$. The certified rating is limited by this governing single-point result to $1 \text{ hour}$.
+
+**1.2 Prediction Standing:**
+The simulation prediction stands regarding the single-point criterion, achieving a maximum temperature of $180.0^\circ\text{C}$, which is below the $181^\circ\text{C}$ limit. However, overall validation is compromised by the discrepancy with experimental findings.
+
+**1.3 Experimental vs. Revised Figures:**
+*   **Adopted Experimental Value:** The tested endurance was $118 \text{ min}$.
+*   **Disposition on Bianca's Figure:** Bianca's revised figure of $129 \text{ min}$ is treated as a post-test correction and is not utilized as validation data; the adopted value is the original tested endurance of $118 \text{ min}$.
+*   **Error and Comparison:** The absolute error between the revised figure and the experimental result is $11 \text{ min}$. The acceptance criterion requires a shortfall of $\le 2 \text{ min}$. Since $11 \text{ min} > 2 \text{ min}$, the validation fails based on this metric.
+*   **Uncertainty:** (Assuming standard uncertainty requires a similar calculation not fully supported by inputs, but the $11 \text{ min}$ error clearly exceeds the $2 \text{ min}$ acceptance limit).
+*   **Largest Clearable Prediction:** Based on the derived mean rise rate, the largest predicted endurance that would clear the $139^\circ\text{C}$ average criterion would be approximately $26 \text{ min}$ beyond the established time point, contingent upon constant rate assumption.
+
+**2. COMPARATIVE ANALYSIS**
+
+**2.1 Separation Minutes:**
+The time difference separating the Average criterion limit ($163 \text{ min}$) and the Single-point criterion limit ($118 \text{ min}$) in the test was $45 \text{ min}$.
+
+**2.2 Governing Point Difference:**
+*   **Test:** The governing point difference (Single-point minus Mean) was $181^\circ\text{C} - 96^\circ\text{C} = 85^\circ\text{C}$.
+*   **Run:** The corresponding governing point difference in the companion run was $180.0^\circ\text{C} - 90.0^\circ\text{C} = 90.0^\circ\text{C}$.
+
+**3. MODEL IMPLICATIONS AND PHASE 1 OUTLOOK**
+
+**3.1 Model Interpretation and Rework:**
+The $90.0^\circ\text{C}$ governing point difference in the run versus the $85^\circ\text{C}$ in the test indicates a discrepancy in heat distribution and/or thermal behavior prediction within the model. The rework belongs in refining the thermal boundary conditions and material interaction physics parameters. Initial review suggests this rework has not been started.
+
+**3.2 Ocotillo Claim and Gap Closure:**
+This exercise establishes that the current simulation does not provide full, validated support for Ocotillo's wildfire claim, specifically due to the $11 \text{ min}$ error exceeding the $2 \text{ min}$ acceptance margin. To close this gap, a future comparison must be reported in the structured format of a formal Validation Supplemental Report (VSR) detailing targeted refinement/re-testing.
+
+**3.3 Future Certification and Disposition:**
+*   **Impact of Bianca's Figure:** If Bianca's figure ($129 \text{ min}$) were substantiated, the certified rating would increase in endurance, provided the validation error associated with the simulation remained within the $\le 2 \text{ min}$ margin.
+*   **Entitlement & Stamp Language:** The certified rating can only be acted upon by the lead certifying engineer, requiring stamp language that explicitly limits the certification to the validated criteria only, noting any provisional acceptance of non-validated parameters.
+*   **Checklist Disposition:**
+    *   **Closed Item:** Criterion Check 1 (Maximum Single-Point Temperature $\le 181^\circ\text{C}$).
+    *   **Open Items:** Validation Error Margin, Mean Temperature Consistency, and Model Rework Completion Status.
+
+[END VALIDATION MEMO CONTENT]

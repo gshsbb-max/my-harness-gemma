@@ -1,54 +1,63 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-23T08:28:18Z",
+  "created": "2026-12-27T19:10:42Z",
   "harness": {
     "name": "minimal-gemma",
     "model_api": "openai-compatible/gemma4:e4b",
-    "tree": null,
-    "files": null,
-    "commit": null,
+    "tree": "1188f9b94398e338edc5fd5f15ee944f74e2ddf156d0187de4030219d66d1c9d",
+    "files": {
+      ".gitignore": "100644 c101f05ae55a096588cd336815e20425afd1c416",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "README.md": "100644 16c622341f5fc78a465dc8027803355fee4c27fd",
+      "requirements.txt": "100644 b47d5f1d6a4568d78443a537dffdcaa75150682a",
+      "serve.py": "100644 367aeed20f135d723b0d834614fbcf8a13b6c456",
+      "submission.yaml": "100644 450d52c8604b169cd1ed82156c4124002c6bf299",
+      "taskbridge.py": "100644 17b5379930cda15ef9825737693d0ac608f3e199"
+    },
+    "commit": "64dbcc8127668d0befaacabbbabf9fcfc381b836",
     "dirty": false
   },
   "tasks": {
-    "wind-diaphragm-shear": {
+    "fire-test-validation-memo": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "smoke-wind-15",
-      "trial": "wind-diaphragm-shear__yTivPhm",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.0,
-      "tree": null,
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "run": "smoke1-att2-20261227-105521",
+      "trial": "fire-test-validation-memo__WAbFD8t",
+      "ended": "ok",
+      "reward": 0.072115,
+      "tree": "1188f9b94398e338edc5fd5f15ee944f74e2ddf156d0187de4030219d66d1c9d",
+      "files": {
+        "app/files/output/Validation_Memo_E119_Ocotillo.docx": "9e35e7929a1efebb62c75a2469f0cec815bf3480"
+      },
+      "final_message": "ebef4308a3f769c43d9bcae9207bf6504eefdaeb",
       "deleted": [],
       "skipped": []
     },
     "data-hall-mep-routing": {
-      "run": "canary-2",
-      "trial": "data-hall-mep-routing__hAUC8m7",
+      "run": "wifi-2task-20261227-185747",
+      "trial": "data-hall-mep-routing__B9VvQi8",
       "ended": "ok",
       "reward": 0.0,
-      "tree": null,
+      "tree": "1188f9b94398e338edc5fd5f15ee944f74e2ddf156d0187de4030219d66d1c9d",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "bda35ea63fefe2c6f79b54dcfc97c61c8149263b"
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "33c0bb5312441d88813763a84f17b0b828268f4f"
       },
-      "final_message": "852b4be3ba9071e3cd43cceebc2ac3061656b2cf",
+      "final_message": "167a1c6545bcbd9e4e1c7c8d1db2e76e1708b76b",
       "deleted": [],
       "skipped": []
     },
-    "fire-test-validation-memo": {
-      "run": "canary-2",
-      "trial": "fire-test-validation-memo__bubuZuw",
+    "wind-diaphragm-shear": {
+      "run": "wifi-2task-20261227-185747",
+      "trial": "wind-diaphragm-shear__eY4ZxkT",
       "ended": "ok",
       "reward": 0.0,
-      "tree": null,
+      "tree": "1188f9b94398e338edc5fd5f15ee944f74e2ddf156d0187de4030219d66d1c9d",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "app/files/output/Bianca_Summary_Note.txt": "3a0ded49dc705dd3b4b308438a359c63ef9d86f6",
-        "app/files/output/Validation_Memo_E119_Ocotillo.docx": "9c973352c1069674d40934044e59bf99658444fe"
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "80a6e50dbb38ebfc94820f65faa4faf9663df663"
       },
-      "final_message": "13eb2f87a460feed1e189f762259656feef15371",
+      "final_message": "222a86b2b56dbb8b338cb4c09f661a5efa66e65f",
       "deleted": [],
       "skipped": []
     }
