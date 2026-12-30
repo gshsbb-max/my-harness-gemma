@@ -909,6 +909,7 @@ for r in roots:
             candidate_dirs.append(d)
 flags = []
 found_files = 0
+seen_basenames = []
 for out_dir in candidate_dirs:
     for cur, _, fnames in os.walk(out_dir):
         for f in fnames:
@@ -916,6 +917,7 @@ for out_dir in candidate_dirs:
             if not os.path.isfile(fp):
                 continue
             found_files += 1
+            seen_basenames.append(f.lower())
             sz = os.path.getsize(fp)
             if sz == 0:
                 flags.append('ZERO_BYTE_FILE:' + fp)
@@ -947,8 +949,47 @@ for out_dir in candidate_dirs:
                         flags.append('INVALID_IFC_HEADER:' + fp)
                 except Exception as e:
                     flags.append('IFC_READ_ERROR:' + str(e))
+            if low.endswith('.xlsx') and not any(x.endswith(':' + fp) for x in flags):
+                try:
+                    import openpyxl
+                    wb = openpyxl.load_workbook(fp, data_only=True)
+                    errs = {'#REF!', '#DIV/0!', '#VALUE!', '#NAME?', '#N/A', '#NUM!'}
+                    has_val = False
+                    bad_cells = 0
+                    for ws in wb.worksheets:
+                        for row in ws.iter_rows(values_only=True):
+                            for v in row:
+                                if v is not None and str(v).strip() != '':
+                                    has_val = True
+                                if isinstance(v, str) and any(tok in v for tok in errs):
+                                    bad_cells += 1
+                    wb.close()
+                    if not has_val:
+                        flags.append('EMPTY_XLSX_VALUES:' + fp)
+                    if bad_cells:
+                        flags.append(f'XLSX_FORMULA_ERR({bad_cells}):' + fp)
+                except ImportError:
+                    pass
+                except Exception as e:
+                    flags.append('XLSX_CONTENT_ERR:' + fp + ':' + str(e))
+            if low.endswith('.dxf'):
+                try:
+                    import ezdxf
+                    doc = ezdxf.readfile(fp)
+                    if len(list(doc.modelspace())) == 0:
+                        flags.append('EMPTY_DXF_MODELSPACE:' + fp)
+                except ImportError:
+                    pass
+                except Exception as e:
+                    flags.append('DXF_READ_ERROR:' + fp + ':' + str(e))
 if found_files == 0:
     flags.append('NO_DELIVERABLE_FILES:' + ','.join(roots[:4]))
+req_files = sorted(set(re.findall(r'[A-Za-z0-9_.-]+\\.(?:xlsx|docx|pdf|dxf|ifc|csv|json)', task)))
+if req_files:
+    seen_set = set(seen_basenames)
+    for rn in req_files[:12]:
+        if rn.lower() not in seen_set:
+            flags.append('MISSING_REQ_FILE:' + rn)
 print('GATE_OK' if not flags else 'GATE_FAIL|' + ';'.join(flags))
 """).strip()
   import base64 as _b64
@@ -1011,6 +1052,7 @@ async def solve(session):
   )
 
   fix_margin = max(WRAP_UP_SEC, MIN_STEP_SEC * 2)
+  prev_sig = None
   for round_idx in range(MAX_FIX_ROUNDS):
     left_sec = session.time_left()
     if not time_for(fix_margin):
@@ -1025,6 +1067,10 @@ async def solve(session):
         f"[stage2-gate] round={round_idx} left={left_sec} det={len(det_flags)} gate={len(gate_flags)} sig={_sig}",
         file=sys.stderr,
     )
+    if round_idx > 0 and _sig == prev_sig and all_flags:
+      print(f"[stage2-gate] round={round_idx} stop=stagnant_sig sig={_sig}", file=sys.stderr)
+      break
+    prev_sig = _sig
     verify_prompt = (
         f"## Task\n{task}\n\n## Plan\n{plan}\n\n## Worker Summary\n{summary}"
     )
