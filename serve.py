@@ -810,8 +810,8 @@ async def agent(session, messages, tools, until, final=False):
               messages=marked(messages),
               tools=tools,
               tool_choice="none" if wrap_up else "auto",
-              reasoning_effort=EFFORT,
-              max_completion_tokens=min(MAX_OUTPUT_TOKENS, 8192),
+              reasoning_effort="low" if wrap_up else EFFORT,
+              max_completion_tokens=MAX_OUTPUT_TOKENS,
           ),
           timeout,
       )
