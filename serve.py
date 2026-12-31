@@ -188,7 +188,7 @@ def clip(text):
 
 
 def marked(messages):
-  if not CACHE_MARK:
+  if not CACHE_MARK or "gemini-4-" in MODEL.lower():
     return messages
   out = list(messages)
   for i in {0, len(out) - 1}:
