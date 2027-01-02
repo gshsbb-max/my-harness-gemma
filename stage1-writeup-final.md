@@ -92,3 +92,36 @@ All three figures are committed under `figures/` as zero-dependency Python stdli
 * `submission.yaml`: `[PASS]` (`minimal-gemma: google-cloud/gemini-4-neon, egress none`).
 * Build bundle: `[PASS]` (`198 MiB` cached image `plebench-serve:4ff7f850a798bff9`).
 * Local model proxy probe: deferred to Stage 2 evaluator environment (no `gcloud`/ADC credentials or `VERTEXAI_PROJECT` installed in local WSL2).
+
+## Failure Modes, Gates, and Verification Scope
+
+| Failure Mode | Harness Guard | Verification Status |
+| :--- | :--- | :--- |
+| Empty, zero-byte, or stub deliverables | Deliverable gate scan across output roots | Verified on offline harness checks |
+| Corrupt archives or missing required basenames | Container checks + MISSING_REQ_FILE | Verified on offline harness checks |
+| Malformed CAD/BIM exports | DXF modelspace and IFC header checks | Verified on offline harness checks |
+| Unbounded revision loops | MAX_FIX_ROUNDS=2 with stagnation stop | Locked in Stage 2 configuration |
+
+## Provenance and Metric Split
+- Local smoke and gate checks ran on gemma4:e4b in WSL2 to validate harness mechanics, not Stage 2 model accuracy.
+- Stage 2 is locked to google-cloud/gemini-4-neon with zero PLE_MAX_* or MAX_OUTPUT_TOKENS overrides; canary-2 telemetry is reported separately from local runs.
+- Dev evaluation scope reflects the 29-dev-task ledger (3 usable, 26 missing).
+
+## Boundaries and Next Ablation
+- Spreadsheet checks with cached values can flag un-recalculated formula sheets; outputs should flush cached values when present.
+- Context compaction defaults to a 320,000-character budget unless overridden, leaving mid-sized runs uncompacted.
+- With additional compute, the next A/B test is a paired run on data-hall-mep-routing comparing main (4d4cf011f1cbcac106fac129aa5ed934eb0ba788) against exp/neon-tuning (b69a4a925715fd03069ec62c0bc79bea466daf9a) under identical Vertex AI credentials.
+
+## Engineering Reasoning Walkthrough: `fire-test-validation-memo`
+A licensed engineer reviewing `fire-test-validation-memo` first verifies test-report provenance, applicable code clauses, fire-resistance ratings, penetration/unit assumptions, and required sign-off attachments. On our local `gemma4:e4b` baseline (`23/208`), the harness preserved file-handling mechanics and drafted a structured memo, but reasoning broke down at compliance verification: it treated narrative plausibility as proof rather than auditing every cited clause and attachment against workspace inputs. The core shortcut was summarizing partial evidence early instead of verifying required fields before exit. Two controls address this directly: deterministic deliverable/completeness checks (`MISSING_REQ_FILE`, format gates for `xlsx`/`dxf`/`docx`/`ifc`) and `MAX_FIX_ROUNDS=2` with stagnation stops (`stop=stagnant_sig`) so a single targeted repair pass can close omissions without burning the budget.
+
+## Cross-Model Generalizability
+| Model | Tasks Covered | Cache / Telemetry Note | Failure Mode | Takeaway |
+| :--- | :--- | :--- | :--- | :--- |
+| `gemma4:e4b` (local) | 3 usable dev tasks | Local smoke baseline | `0.000` on routing/shear; `23/208` memo | Validates gates/loops, not frontier accuracy |
+| `google-cloud/gemini-4-neon` | `canary-2` / Stage 2 pin | `83.5%` aggregate reuse (up to `90.0%` on `wind-diaphragm-shear`) | Deferred to evaluator proxy | Stronger reasoning expected; exact lift unverified locally |
+
+Deterministic file/schema guards and stagnation stops are model-agnostic harness controls, whereas multi-file engineering synthesis and rubric compliance remain model-dependent.
+
+## Efficiency & Ablation Notes
+`MAX_FIX_ROUNDS=2` with `stop=stagnant_sig` marks our practical plateau: unguided retries after two non-improving passes inflate token spend without fixing structural misreads. Treating local `0.000` runs as a negative ablation—holding unverified tuning patches off `main` without paired evidence—protects baseline integrity ahead of Stage 2 evaluator runs.
